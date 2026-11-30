@@ -1,12 +1,12 @@
 {
-    "name": "tencent",
-    "short_name": "tencent",
+    "name": "天氣防護",
+    "short_name": "天氣防護",
     "start_url": ".",
     "display": "standalone",
-    "background_color": "#0175C2",
-    "theme_color": "#0175C2",
-    "description": "A new Flutter project.",
-    "orientation": "portrait-primary",
+    "background_color": "#FAF8F5",
+    "theme_color": "#FF7043",
+    "description": "極端天氣健康防護：WBGT 酷熱／風寒預警、互動指南與防護遊戲。",
+    "orientation": "any",
     "prefer_related_applications": false,
     "icons": [
         {

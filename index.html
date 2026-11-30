@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html>
+<html lang="zh-Hant">
 <head>
   <!--
     If you are serving your web app in a path other than the root, change the
@@ -18,29 +18,115 @@
 
   <meta charset="UTF-8">
   <meta content="IE=Edge" http-equiv="X-UA-Compatible">
-  <meta name="description" content="A new Flutter project.">
+  <meta name="description" content="極端天氣健康防護：WBGT 酷熱／風寒預警、互動指南與防護遊戲。">
+  <meta name="theme-color" content="#FF7043">
 
   <!-- iOS meta tags & icons -->
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black">
-  <meta name="apple-mobile-web-app-title" content="tencent">
+  <meta name="apple-mobile-web-app-title" content="天氣防護">
   <link rel="apple-touch-icon" href="icons/Icon-192.png">
 
   <!-- Favicon -->
   <link rel="icon" type="image/png" href="favicon.png"/>
 
-  <title>tencent</title>
+  <title>天氣防護</title>
   <link rel="manifest" href="manifest.json">
+
+  <style>
+    html, body {
+      margin: 0;
+      padding: 0;
+      height: 100%;
+      background: #faf7f2;
+    }
+  </style>
 </head>
 <body>
-  <!--
-    You can customize the "flutter_bootstrap.js" script.
-    This is useful to provide a custom configuration to the Flutter loader
-    or to give the user feedback during the initialization process.
+  <script>
+    // ---- 輕量 Web Audio 音效合成器（無音檔、可離線） ----
+    (function () {
+      var ctx = null;
 
-    For more details:
-    * https://docs.flutter.dev/platform-integration/web/initialization
-  -->
+      var SFX = {
+        tap:     [{ f: 540, e: 700, d: 0.055, v: 0.055 }],
+        select:  [{ f: 880, d: 0.06, v: 0.05 }],
+        tick:    [{ f: 1320, d: 0.035, v: 0.035 }],
+        pickup:  [{ f: 880, d: 0.07 }, { f: 1174, delay: 0.055, d: 0.09 }],
+        coin:    [{ f: 988, d: 0.06, v: 0.07 }, { f: 1319, delay: 0.06, d: 0.12, v: 0.08 }],
+        powerup: [
+          { f: 523, d: 0.08 },
+          { f: 659, delay: 0.07, d: 0.08 },
+          { f: 784, delay: 0.14, d: 0.08 },
+          { f: 1046, delay: 0.21, d: 0.16, v: 0.09 }
+        ],
+        hit: [
+          { f: 220, e: 60, d: 0.3, t: 'sawtooth', v: 0.11 },
+          { f: 110, e: 45, d: 0.16, t: 'square', v: 0.06 }
+        ],
+        freeze:  [{ f: 1600, e: 220, d: 0.34, t: 'triangle', v: 0.09 }],
+        alert:   [
+          { f: 880, d: 0.13, t: 'square', v: 0.05 },
+          { f: 880, delay: 0.2, d: 0.13, t: 'square', v: 0.05 }
+        ],
+        win: [
+          { f: 523, d: 0.12, v: 0.08 },
+          { f: 659, delay: 0.11, d: 0.12, v: 0.08 },
+          { f: 784, delay: 0.22, d: 0.12, v: 0.08 },
+          { f: 1046, delay: 0.33, d: 0.32, v: 0.09 }
+        ],
+        lose: [
+          { f: 440, d: 0.16, t: 'sawtooth', v: 0.07 },
+          { f: 330, delay: 0.15, d: 0.16, t: 'sawtooth', v: 0.07 },
+          { f: 220, delay: 0.3, d: 0.34, t: 'sawtooth', v: 0.07 }
+        ],
+        start:   [{ f: 300, e: 900, d: 0.28, t: 'triangle', v: 0.08 }],
+        success: [{ f: 784, d: 0.09, v: 0.07 }, { f: 1046, delay: 0.08, d: 0.18, v: 0.08 }]
+      };
+
+      function context() {
+        if (!ctx) {
+          var AC = window.AudioContext || window.webkitAudioContext;
+          if (!AC) return null;
+          ctx = new AC();
+        }
+        if (ctx.state === 'suspended') ctx.resume();
+        return ctx;
+      }
+
+      function tone(c, o) {
+        var t0 = c.currentTime + (o.delay || 0);
+        var dur = o.d || 0.1;
+        var osc = c.createOscillator();
+        var gain = c.createGain();
+        osc.type = o.t || 'sine';
+        osc.frequency.setValueAtTime(o.f || 440, t0);
+        if (o.e) {
+          osc.frequency.exponentialRampToValueAtTime(Math.max(20, o.e), t0 + dur);
+        }
+        gain.gain.setValueAtTime(0.0001, t0);
+        gain.gain.exponentialRampToValueAtTime(o.v || 0.085, t0 + 0.012);
+        gain.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+        osc.connect(gain);
+        gain.connect(c.destination);
+        osc.start(t0);
+        osc.stop(t0 + dur + 0.03);
+      }
+
+      window.dshSfxUnlock = function () {
+        context();
+      };
+
+      window.dshSfx = function (name) {
+        var c = context();
+        if (!c || !SFX[name]) return;
+        for (var i = 0; i < SFX[name].length; i++) {
+          tone(c, SFX[name][i]);
+        }
+      };
+    })();
+  </script>
+
   <script src="flutter_bootstrap.js" async></script>
 </body>
 </html>
